@@ -1,7 +1,7 @@
-const TAG_ORIENTATION = 0x0112;
+export const TAG_ORIENTATION = 0x0112;
 const TAG_JPEG_INTERCHANGE_FORMAT = 0x0201;
 const TAG_JPEG_INTERCHANGE_FORMAT_LENGTH = 0x0202;
-const TAG_EXIF_IFD = 0x8769;
+export const TAG_EXIF_IFD = 0x8769;
 const TAG_PIXEL_X_DIMENSION = 0xa002;
 const TAG_PIXEL_Y_DIMENSION = 0xa003;
 
@@ -12,7 +12,7 @@ const TYPE_IFD = 13;
 
 const IFD_ENTRY_SIZE = 12;
 
-class TiffReader {
+export class TiffReader {
   readonly view: DataView;
   readonly le: boolean;
 
@@ -43,6 +43,11 @@ class TiffReader {
   u32(offset: number) {
     this.check(offset, 4);
     return this.view.getUint32(offset, this.le);
+  }
+
+  slice(offset: number, size: number) {
+    this.check(offset, size);
+    return this.bytes.slice(offset, offset + size);
   }
 
   setU16(offset: number, value: number) {
