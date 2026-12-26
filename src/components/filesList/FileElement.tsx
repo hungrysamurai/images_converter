@@ -50,6 +50,7 @@ const elementsColor = {
   heic: ElementColorMode.Light,
   svg: ElementColorMode.Light,
   avif: ElementColorMode.Dark,
+  dng: ElementColorMode.Light,
 };
 
 // kept despite React Compiler: it memoizes FilesList's files.map() as a whole,

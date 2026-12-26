@@ -50,6 +50,10 @@ export const INPUT_FORMATS_REGISTRY: Record<MIMEType, InputFormatEntry> = {
       import('./prepare/SVGToBitmap').then((m) => m.default(blobURL, target)),
     selfResizing: true,
   },
+  // Registered for the picker/filters only; ticket 02 swaps in the libraw decoder
+  [MIME.dng]: {
+    loadDecoder: () => Promise.reject(new Error(`Unsupported file type: ${MIME.dng}`)),
+  },
 };
 
 export const getInputFormatEntry = (type: MIMEType): InputFormatEntry | undefined =>
