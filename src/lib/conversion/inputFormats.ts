@@ -50,7 +50,11 @@ export const INPUT_FORMATS_REGISTRY: Record<MIMEType, InputFormatEntry> = {
       import('./prepare/SVGToBitmap').then((m) => m.default(blobURL, target)),
     selfResizing: true,
   },
-  [MIME.dng]: { loadDecoder: () => import('./decoders/dng').then((m) => m.default) },
+  // Libraw rotates pixels itself, by the same Orientation tag that patchExif then resets
+  [MIME.dng]: {
+    loadDecoder: () => import('./decoders/dng').then((m) => m.default),
+    loadExifExtractor: () => import('./exif/dng').then((m) => m.extractFromDNG),
+  },
 };
 
 export const getInputFormatEntry = (type: MIMEType): InputFormatEntry | undefined =>
