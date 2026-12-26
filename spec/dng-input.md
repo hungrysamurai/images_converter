@@ -61,5 +61,5 @@ The converter accepts `.dng` files as an input format alongside the existing inp
 
 ## Further Notes
 
-- `libraw-wasm` v1.6.0: npm package by ybouane, ISC license. ESM entry; API shape: `new LibRaw()` → `open(fileBytes)` → `imageData()`. It spawns its own Web Worker; default initial memory 256 MB. `LibRawSettings` (halfSize, outputBps, userFlip, highlight) exists but is deliberately unused per the decisions above.
+- `libraw-wasm` v1.6.0: npm package by ybouane, ISC license. ESM entry; API shape: `new LibRaw()` → `open(fileBytes)` → `imageData()`. It spawns its own Web Worker; default initial memory 256 MB. `LibRawSettings` (halfSize, outputBps, userFlip, highlight) exists; only `useCameraWb: true` is set (libraw's default ignores the camera's white balance and tints the image), the rest is deliberately unused per the decisions above.
 - The issue-tracker/triage-label vocabulary for this project was not provided, so per the user's explicit request this spec lives as a file in the `spec/` folder rather than being published to a tracker. Run `/setup-matt-pocock-skills` if tracker publishing with a `ready-for-agent` label is wanted later.

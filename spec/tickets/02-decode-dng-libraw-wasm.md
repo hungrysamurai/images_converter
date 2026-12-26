@@ -13,7 +13,7 @@ Full-resolution DNG decode in the conversion worker, following the HEIC lazy-loa
   - Always full-resolution; no downscale-before-decode.
   - Decode only the first IFD.
   - 16-bit data downsampled to 8-bit RGBA via `UTIF.toRGBA8` (precedent: `decoders/tiff.ts`).
-  - `LibRawSettings` deliberately not used — defaults only.
+  - `LibRawSettings`: only `useCameraWb: true` (camera white balance), defaults for the rest.
   - No size limits imposed by the app.
 - Error handling: libraw's own error messages propagate as-is. No wrapper constants, no filtering — `worker.ts` already surfaces `err.message`, so corrupt files and allocation failures fail loudly with libraw's text.
 - `dng` is never added to `OUTPUT_FORMATS` — input-only, enforced by the type system.
