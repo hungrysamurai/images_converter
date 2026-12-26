@@ -1,13 +1,13 @@
 export const OUTPUT_FORMATS = ['jpeg', 'png', 'webp', 'avif', 'pdf', 'bmp', 'gif', 'tiff'] as const;
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
-export const INPUT_FORMATS = [...OUTPUT_FORMATS, 'heic', 'svg'] as const;
+export const INPUT_FORMATS = [...OUTPUT_FORMATS, 'heic', 'svg', 'dng'] as const;
 export type InputFormat = (typeof INPUT_FORMATS)[number];
 
-export type PreviewFormat = Exclude<InputFormat, 'tiff' | 'heic'>;
+export type PreviewFormat = Exclude<InputFormat, 'tiff' | 'heic' | 'dng'>;
 
 export const isPreviewFormat = (format: InputFormat): format is PreviewFormat =>
-  format !== 'tiff' && format !== 'heic';
+  format !== 'tiff' && format !== 'heic' && format !== 'dng';
 
 export const MIME = {
   jpeg: 'image/jpeg',
@@ -20,6 +20,7 @@ export const MIME = {
   avif: 'image/avif',
   heic: 'image/heic',
   svg: 'image/svg+xml',
+  dng: 'image/x-adobe-dng',
 } as const satisfies Record<InputFormat, string>;
 
 export type MIMEType = (typeof MIME)[InputFormat];
@@ -38,4 +39,5 @@ export const EXTENSIONS = {
   avif: ['avif'],
   heic: ['heic', 'heif'],
   svg: ['svg'],
+  dng: ['dng'],
 } as const satisfies Record<InputFormat, readonly string[]>;
