@@ -22,7 +22,7 @@ The converter accepts `.dng` files as an input format alongside the existing inp
 8. As a photographer, I want orientation taken from the DNG's EXIF orientation tag rather than any user flip control, so that the image is not double-transformed.
 9. As a photographer, I want to convert DNG to the same set of output formats as every other input format, so that the conversion UX is uniform.
 10. As a photographer, I want DNG files to show no preview/thumbnail, consistent with TIFF and HEIC, so that the UI does not promise capabilities it does not have.
-11. As a photographer, I want libraw's own error messages surfaced as-is when a DNG fails to decode (corrupt file, unsupported proprietary tags), so that I can understand what went wrong.
+11. As a photographer, I want a file that fails to convert (corrupt, too large, unsupported) to be marked as failed on its card, so that I know which file has a problem.
 12. As a photographer with very large raw files, I want allocation failures to fail loudly rather than silently produce a broken image, so that I know the conversion did not happen.
 13. As a user on a slow connection, I want the DNG decoder payload to load only on the first DNG conversion, so that initial page load and conversions of other formats are not slowed down.
 14. As a user, I want DNG to never appear as an output format option, so that I am not offered a conversion the tool cannot perform.
@@ -31,7 +31,7 @@ The converter accepts `.dng` files as an input format alongside the existing inp
 ## Implementation Decisions
 
 - **Decode strategy:** full raw decode + demosaic via `libraw-wasm` v1.6.0, lazy-loaded in the conversion worker on first DNG upload (HEIC precedent). Only the main image (first IFD) is decoded.
-- **Error handling:** libraw's own error messages propagate as-is. No wrapper error constant, no message filtering.
+- **Error handling:** any failed source file, of any format, gets an error mark on its card with a general localized message (damaged, too large or unsupported). The mark is cleared when the next conversion starts. `libraw-wasm` loses the text of C++ exceptions in its own worker, so libraw's reason is not available; the decoder throws its own error instead. Technical messages go to the console only.
 - **Input-only registration:** `dng` is added to the input-format list, the MIME map, and the extensions map; it is never added to the output-format list. The file picker accept list and the formats line derive from these maps and auto-wire.
 - **MIME value:** `image/x-adobe-dng`; the extension fallback covers `application/octet-stream` reports.
 - **EXIF:** DNG EXIF reuses the existing TIFF IFD parsing (`TiffReader`/`patchExif`); the parser sets orientation to 1 after applying it. No new UI toggles. The user flip control must NOT be used for orientation on the DNG path.
@@ -46,7 +46,7 @@ The converter accepts `.dng` files as an input format alongside the existing inp
 
 - A good test verifies external behavior only (bytes in → metadata/pixels out), never implementation details.
 - **Seam decision (confirmed):** reuse the existing EXIF-parser seam only. DNG EXIF goes through the same TIFF IFD parser already covered by the existing parser tests, so no new automated test code is required for it.
-- The DNG decode pipeline (libraw-wasm in the worker) gets no automated seam; it is verified manually in the browser: full-res decode, 16-bit input, orientation handling, EXIF extraction, error propagation on a corrupt file, and allocation failure on a huge file.
+- The DNG decode pipeline (libraw-wasm in the worker) gets no automated seam; it is verified manually in the browser: full-res decode, 16-bit input, orientation handling, EXIF extraction, the error mark on the card of a corrupt file, and allocation failure on a huge file.
 - Prior art for test style: the existing EXIF parser tests in the conversion exif module (vitest, byte-array fixtures).
 - Build verification: the production build must emit the worker chunk and `libraw.wasm` under the deployed base path.
 

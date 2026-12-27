@@ -17,11 +17,14 @@ const createProcessFilesSlice = buildCreateSlice({
 interface ProcessFilesState {
   loading: boolean;
   files: ProcessedFile[];
+  // Source files that failed in the last run
+  failedSourceIds: string[];
 }
 
 const initialState: ProcessFilesState = {
   loading: false,
   files: [],
+  failedSourceIds: [],
 };
 
 const processFilesSlice = createProcessFilesSlice({
@@ -51,6 +54,7 @@ const processFilesSlice = createProcessFilesSlice({
       {
         pending: (state) => {
           state.loading = true;
+          state.failedSourceIds = [];
         },
         fulfilled: (state) => {
           state.loading = false;
@@ -70,6 +74,10 @@ const processFilesSlice = createProcessFilesSlice({
       }
 
       state.files.push({ ...action.payload, name });
+    }),
+
+    markSourceFailed: create.reducer((state, action: PayloadAction<string>) => {
+      state.failedSourceIds.push(action.payload);
     }),
 
     removeConvertedFile: create.reducer((state, action: PayloadAction<string>) => {
@@ -124,6 +132,7 @@ const processFilesSlice = createProcessFilesSlice({
 
 export const {
   addConvertedFile,
+  markSourceFailed,
   removeConvertedFile,
   removeAllConvertedFiles,
   convertFiles,
@@ -131,6 +140,7 @@ export const {
 } = processFilesSlice.actions;
 
 export const getAllProcessedFiles = (state: RootState) => state.processFiles.files;
+export const getFailedSourceIds = (state: RootState) => state.processFiles.failedSourceIds;
 export const isProcessingLoading = (state: RootState) => state.processFiles.loading;
 
 export default processFilesSlice.reducer;

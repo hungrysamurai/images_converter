@@ -36,6 +36,7 @@ export type FileElementProps = {
   dragHandleProps?: DragHandleProps;
   isDragActive?: boolean;
   isOverlay?: boolean;
+  isFailed?: boolean;
   lang?: Lang;
 };
 
@@ -66,6 +67,7 @@ const FileElement: React.FC<FileElementProps> = memo(
     dragHandleProps,
     isDragActive = false,
     isOverlay = false,
+    isFailed = false,
     lang = Lang.EN,
   }) => {
     const [previewBtn, setPreviewBtn] = useState(false);
@@ -89,6 +91,11 @@ const FileElement: React.FC<FileElementProps> = memo(
 
     const trimName = name.length > 14 ? name.slice(0, 14) + '...' : name;
 
+    const failureHint =
+      lang === Lang.EN
+        ? 'Could not convert this file. It may be damaged, too large or unsupported.'
+        : 'Не удалось конвертировать файл. Возможно, он повреждён, слишком большой или не поддерживается.';
+
     return (
       <StyledFileElement
         variants={fileElementAnimation}
@@ -98,6 +105,8 @@ const FileElement: React.FC<FileElementProps> = memo(
         layout={!isDragActive}
         $bg={format}
         $color={elementsColor[format]}
+        $isFailed={isFailed}
+        title={isFailed ? failureHint : undefined}
         onMouseEnter={() => {
           if (!isDragActive) setPreviewBtn(() => true);
         }}
@@ -161,7 +170,13 @@ const FileElement: React.FC<FileElementProps> = memo(
               $color={elementsColor[format]}
             >
               <div className="file-name">{`${trimName}`}</div>
-              <div className="file-size">{size}</div>
+              {isFailed ? (
+                <div className="file-error" role="alert" aria-label={`${name}: ${failureHint}`}>
+                  {lang === Lang.EN ? 'Failed' : 'Ошибка'}
+                </div>
+              ) : (
+                <div className="file-size">{size}</div>
+              )}
             </StyledFileInfo>
           )}
         </AnimatePresence>
@@ -175,6 +190,7 @@ const FileElement: React.FC<FileElementProps> = memo(
 interface StyledFileElementProps extends HTMLMotionProps<'div'> {
   $bg: InputFormat;
   $color: ElementColorMode;
+  $isFailed: boolean;
 }
 
 interface StyledFileInfoProps extends HTMLMotionProps<'div'> {
@@ -193,6 +209,7 @@ const StyledFileElement = styled(motion.div).attrs<StyledFileElementProps>(({ $b
   border-radius: 1rem;
   box-shadow: var(--image-element-shadow);
   overflow: hidden;
+  outline: ${(props) => (props.$isFailed ? '0.1875rem solid var(--error-red)' : 'none')};
 
   font-family: 'Ubuntu Condensed', sans-serif;
 
@@ -236,7 +253,22 @@ const StyledFileInfo = styled(motion.div).attrs<StyledFileInfoProps>(({ $color }
     margin-top: 0.25rem;
   }
 
+  .file-error {
+    color: var(--error-red);
+    background-color: var(--bg-light-gray);
+    font-weight: 700;
+    border-radius: 0.25rem;
+    padding: 0 0.375rem;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+
   @media (max-width: 768px) {
+    .file-error {
+      font-size: 0.625rem;
+      margin-top: 0.1rem;
+    }
+
     .file-name {
       font-size: 0.5rem;
     }

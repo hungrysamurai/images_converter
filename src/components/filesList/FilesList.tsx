@@ -30,7 +30,8 @@ import SortableFileElement from './SortableFileElement';
 
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useAppDispatch } from '@/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { getFailedSourceIds } from '@/store/slices/processFilesSlice/processFilesSlice';
 import { reorderSourceFiles } from '@/store/slices/sourceFilesSlice/sourceFilesSlice';
 import { getFileFormat } from '@/lib/utils/getFileFormat';
 import { getFileSize } from '@/lib/utils/getFileSize';
@@ -172,6 +173,7 @@ const getElementProps = (file: ProcessedFile | SourceFile) => ({
 
 const FilesList: React.FC<FilesListProps> = ({ files, sortable = false, lang = Lang.EN }) => {
   const dispatch = useAppDispatch();
+  const failedSourceIds = useAppSelector(getFailedSourceIds);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -201,6 +203,7 @@ const FilesList: React.FC<FilesListProps> = ({ files, sortable = false, lang = L
         {...getElementProps(file)}
         isDragActive={isDragActive}
         hasHandle={files.length > 1}
+        isFailed={failedSourceIds.includes(file.id)}
         lang={lang}
       />
     ) : (
@@ -239,7 +242,13 @@ const FilesList: React.FC<FilesListProps> = ({ files, sortable = false, lang = L
         <DragOverlay dropAnimation={dropAnimation}>
           {activeFile && (
             <StyledOverlayCard aria-hidden>
-              <FileElement {...getElementProps(activeFile)} isDragActive isOverlay />
+              <FileElement
+                {...getElementProps(activeFile)}
+                isFailed={failedSourceIds.includes(activeFile.id)}
+                isDragActive
+                isOverlay
+                lang={lang}
+              />
             </StyledOverlayCard>
           )}
         </DragOverlay>,
