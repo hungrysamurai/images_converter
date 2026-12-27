@@ -3,7 +3,7 @@
 # every folder of projects/ by itself, so there is no config to apply.
 #
 #   PORTFOLIO_HOST  required, [user@]host or an ~/.ssh/config alias
-#   PORTFOLIO_PORT  optional ssh port, defaults to 22
+#   PORTFOLIO_PORT  optional ssh port, defaults to the one in ~/.ssh/config, otherwise 22
 #                   Both are taken from the environment, otherwise from .env.local
 #
 # Usage: deploy/push-portfolio.sh [--dry-run]
@@ -21,7 +21,6 @@ env_local() {
 
 PORTFOLIO_HOST="${PORTFOLIO_HOST:-$(env_local PORTFOLIO_HOST)}"
 PORTFOLIO_PORT="${PORTFOLIO_PORT:-$(env_local PORTFOLIO_PORT)}"
-PORTFOLIO_PORT="${PORTFOLIO_PORT:-22}"
 
 if [[ -z "$PORTFOLIO_HOST" ]]; then
   echo "PORTFOLIO_HOST is not set (export it or add it to .env.local)" >&2
@@ -35,6 +34,9 @@ if [[ ! -f "$BUILD_DIR/index.html" || ! -d "$BUILD_DIR/assets" ]] ||
   echo "No build for $BASE_PATH in $BUILD_DIR/, run: pnpm build" >&2
   exit 1
 fi
+
+# Passing a port unconditionally would override the one from ~/.ssh/config
+ssh_command="ssh${PORTFOLIO_PORT:+ -p $PORTFOLIO_PORT}"
 
 dry_run=()
 case "${1:-}" in
@@ -56,6 +58,6 @@ rsync \
   --chmod=D755,F644 \
   --checksum --compress --itemize-changes \
   --delay-updates --delete-delay \
-  --rsh="ssh -p $PORTFOLIO_PORT" \
+  --rsh="$ssh_command" \
   "${dry_run[@]}" \
   "$BUILD_DIR/" "$PORTFOLIO_HOST:$DEPLOY_PATH/"
