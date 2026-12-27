@@ -32,6 +32,8 @@ const GlobalStyles = createGlobalStyle`
     --element-medium-gray:#9f9f9f;
     --element-dark-gray: #373737;
 
+    --error-red:#C1121F;
+
     --format-color-jpeg:#011627;
     --format-color-png:#1B8ACB;
     --format-color-bmp:#FDFFFC;

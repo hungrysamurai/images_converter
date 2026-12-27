@@ -1,5 +1,8 @@
 import { nanoid } from '@reduxjs/toolkit';
-import { addConvertedFile } from '@/store/slices/processFilesSlice/processFilesSlice';
+import {
+  addConvertedFile,
+  markSourceFailed,
+} from '@/store/slices/processFilesSlice/processFilesSlice';
 import type { AppDispatch } from '@/store/store';
 import { MIME } from '@/types/formats';
 
@@ -61,7 +64,14 @@ export default class Converter {
   }
 
   private async processFile(file: SourceFile): Promise<Blob[]> {
-    const blobs = await this.runTask(file);
+    let blobs: Blob[];
+
+    try {
+      blobs = await this.runTask(file);
+    } catch (err) {
+      this.UIDispatcher(markSourceFailed(file.id));
+      throw err;
+    }
 
     if (!this.mergeToOne) {
       blobs.forEach((blob, index) =>
