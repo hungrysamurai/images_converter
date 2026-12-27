@@ -15,10 +15,15 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
-          if (id.includes('.wasm') || id.includes('libheif-js') || id.includes('wasm-bundle')) {
+          if (
+            id.includes('.wasm') ||
+            id.includes('libheif-js') ||
+            id.includes('libraw-wasm') ||
+            id.includes('wasm-bundle')
+          ) {
             return 'wasm-vendor';
           }
-          if (id.includes('src/lib/decoders/')) {
+          if (id.includes('src/lib/conversion/decoders/')) {
             return 'decoders';
           }
         },
@@ -27,7 +32,7 @@ export default defineConfig({
   },
   optimizeDeps: {
     // Pre-bundling breaks `new URL('*.wasm', import.meta.url)` inside the emscripten glue
-    exclude: ['@jsquash/avif'],
+    exclude: ['@jsquash/avif', 'libraw-wasm'],
   },
   worker: {
     format: 'es',
